@@ -1,152 +1,524 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My Money</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Money - บริหารเงิน</title>
+
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #f0f4f8;
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
+
+* {
+  box-sizing: border-box;
   margin: 0;
-  padding: 20px;
-  color: #263238;
+  padding: 0;
 }
+
+body {
+  font-family: 'Kanit', sans-serif;
+  background: #090e1b;
+  color: #fff;
+  padding: 20px;
+  min-height: 100vh;
+}
+
 .container {
-  max-width: 500px;
+  max-width: 900px;
   margin: auto;
 }
-h1 { text-align: center; color: #287bdb; }
-.card {
-  background: white;
-  padding: 18px;
-  border-radius: 15px;
-  margin: 12px 0;
-  box-shadow: 0 2px 8px #ddd;
-}
-.balance {
-  text-align: center;
-  background: #287bdb;
-  color: white;
-}
-.balance h2 { font-size: 30px; }
-input, select, button {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 12px;
-  margin: 7px 0;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  font-size: 16px;
-}
-button {
-  background: #287bdb;
-  color: white;
-  border: none;
-  cursor: pointer;
-}
-.income { color: green; }
-.expense { color: red; }
-.item {
+
+header {
   display: flex;
   justify-content: space-between;
-  padding: 10px 0;
-  border-bottom: 1px solid #eee;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.logo {
+  font-size: 30px;
+  font-weight: 700;
+  color: #64b5ff;
+}
+
+.logo span { color: white; }
+
+.subtitle {
+  color: #8b9bb5;
+  font-size: 14px;
+}
+
+.date {
+  color: #9eafd0;
+  font-size: 13px;
+}
+
+.balance {
+  background: linear-gradient(135deg,#153cbd,#6719bd);
+  padding: 30px;
+  border-radius: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 10px 35px #1739a544;
+}
+
+.balance small { color: #d5e3ff; }
+
+.balance h1 {
+  font-size: 42px;
+  margin: 12px 0;
+}
+
+.balance p { color: #d5e3ff; }
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.card {
+  background: #151e30;
+  padding: 22px;
+  border: 1px solid #26344c;
+  border-radius: 20px;
+}
+
+.card small { color: #9aabc4; }
+
+.card h2 {
+  margin-top: 12px;
+  font-size: 25px;
+}
+
+.income { color: #4ce2a0; }
+.expense { color: #ff7187; }
+
+.section {
+  background: #151e30;
+  border: 1px solid #26344c;
+  padding: 24px;
+  border-radius: 20px;
+  margin-bottom: 20px;
+}
+
+h3 {
+  font-size: 20px;
+  margin-bottom: 18px;
+}
+
+input, select {
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 13px;
+  background: #0d1627;
+  border: 1px solid #33435e;
+  border-radius: 12px;
+  color: white;
+  font-family: inherit;
+  font-size: 15px;
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: #559cff;
+}
+
+.type-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.type-buttons button {
+  padding: 13px;
+  border: 1px solid #35445f;
+  background: #0d1627;
+  color: #aebbd0;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.type-buttons button.active.income-btn {
+  background: #0e694b;
+  color: white;
+}
+
+.type-buttons button.active.expense-btn {
+  background: #842d46;
+  color: white;
+}
+
+.primary {
+  width: 100%;
+  border: none;
+  padding: 15px;
+  border-radius: 12px;
+  background: linear-gradient(90deg,#2779ff,#803bff);
+  color: white;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary:active { transform: scale(.98); }
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.toolbar select, .toolbar input {
+  flex: 1;
+  min-width: 130px;
+}
+
+.transaction {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 0;
+  border-bottom: 1px solid #29364c;
+  gap: 10px;
+}
+
+.transaction:last-child { border: none; }
+
+.tx-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icon {
+  width: 45px;
+  height: 45px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #24324a;
+  font-size: 22px;
+}
+
+.tx-name { font-weight: 500; }
+.tx-date { color: #8293ad; font-size: 12px; }
+
+.tx-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tx-amount { font-weight: 600; }
+
+.delete {
+  background: #472333;
+  border: none;
+  color: #ff8297;
+  padding: 7px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.empty {
+  text-align: center;
+  color: #8190a8;
+  padding: 35px 10px;
+}
+
+.chart {
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  gap: 10px;
+  height: 160px;
+  padding-top: 20px;
+}
+
+.bar-group {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  gap: 8px;
+}
+
+.bar {
+  width: 65%;
+  max-width: 42px;
+  min-height: 3px;
+  border-radius: 8px 8px 3px 3px;
+  background: linear-gradient(#61b7ff,#663bff);
+}
+
+.bar-label {
+  color: #91a2bd;
+  font-size: 11px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.secondary {
+  flex: 1;
+  background: #263650;
+  color: white;
+  border: 1px solid #3c4e6c;
+  padding: 12px;
+  border-radius: 10px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+footer {
+  text-align: center;
+  color: #71819a;
+  font-size: 12px;
+  padding: 25px;
+}
+
+@media(max-width:500px) {
+  body { padding: 13px; }
+  .logo { font-size: 25px; }
+  .balance { padding: 23px; }
+  .balance h1 { font-size: 34px; }
+  .card { padding: 16px; }
+  .card h2 { font-size: 20px; }
+  .section { padding: 17px; }
+  .tx-right { gap: 5px; }
 }
 </style>
 </head>
+
 <body>
 <div class="container">
-<h1>💰 My Money</h1>
-<p style="text-align:center">แอปบริหารจัดการรายรับรายจ่าย</p>
 
-<div class="card balance">
-  <p>ยอดเงินคงเหลือ</p>
-  <h2 id="balance">0 บาท</h2>
+<header>
+  <div>
+    <div class="logo">💰 My <span>Money</span></div>
+    <div class="subtitle">ระบบบริหารจัดการรายรับรายจ่าย</div>
+  </div>
+  <div class="date" id="today"></div>
+</header>
+
+<div class="balance">
+  <small>💎 ยอดเงินคงเหลือทั้งหมด</small>
+  <h1 id="balance">0.00 ฿</h1>
+  <p>จัดการเงินของคุณได้ง่าย ๆ ในที่เดียว</p>
 </div>
 
-<div class="card">
-  <h3>📊 สรุปการเงิน</h3>
-  <p class="income">รายรับ: <b id="income">0</b> บาท</p>
-  <p class="expense">รายจ่าย: <b id="expense">0</b> บาท</p>
+<div class="stats">
+  <div class="card">
+    <small>📈 รายรับทั้งหมด</small>
+    <h2 class="income" id="totalIncome">0.00 ฿</h2>
+  </div>
+  <div class="card">
+    <small>📉 รายจ่ายทั้งหมด</small>
+    <h2 class="expense" id="totalExpense">0.00 ฿</h2>
+  </div>
 </div>
 
-<div class="card">
-  <h3>➕ เพิ่มรายการ</h3>
-  <input id="description" placeholder="ชื่อรายการ">
-  <input id="amount" type="number" min="0.01" step="0.01" placeholder="จำนวนเงิน">
-  <select id="type">
-    <option value="income">รายรับ</option>
-    <option value="expense">รายจ่าย</option>
+<div class="section">
+  <h3>➕ เพิ่มรายการใหม่</h3>
+
+  <div class="type-buttons">
+    <button id="incomeBtn" class="active income-btn"
+      onclick="setType('income')">📈 รายรับ</button>
+    <button id="expenseBtn" class="expense-btn"
+      onclick="setType('expense')">📉 รายจ่าย</button>
+  </div>
+
+  <input id="name" placeholder="📝 ชื่อรายการ เช่น เงินค่าขนม">
+
+  <input id="amount" type="number" min="0.01"
+    step="0.01" placeholder="💰 จำนวนเงิน (บาท)">
+
+  <select id="category">
+    <option value="ทั่วไป">📌 ทั่วไป</option>
+    <option value="อาหาร">🍜 อาหาร</option>
+    <option value="เดินทาง">🚗 เดินทาง</option>
+    <option value="การเรียน">📚 การเรียน</option>
+    <option value="ช้อปปิ้ง">🛍️ ช้อปปิ้ง</option>
+    <option value="ความบันเทิง">🎮 ความบันเทิง</option>
+    <option value="เงินออม">🏦 เงินออม</option>
+    <option value="เงินเดือน">💵 เงินเดือน</option>
+    <option value="อื่นๆ">📦 อื่นๆ</option>
   </select>
-  <button onclick="addItem()">บันทึกรายการ</button>
+
+  <input type="date" id="date">
+
+  <button class="primary" onclick="addTransaction()">
+    + บันทึกรายการ
+  </button>
 </div>
 
-<div class="card">
-  <h3>📋 ประวัติรายการ</h3>
-  <div id="history">ยังไม่มีรายการ</div>
+<div class="section">
+  <h3>📊 ภาพรวมการเงิน</h3>
+  <p class="subtitle">รายรับและรายจ่ายในช่วง 7 วันล่าสุด</p>
+  <div class="chart" id="chart"></div>
 </div>
+
+<div class="section">
+  <h3>📋 ประวัติรายการ</h3>
+
+  <div class="toolbar">
+    <input id="search" placeholder="🔍 ค้นหารายการ..."
+      oninput="render()">
+
+    <select id="filter" onchange="render()">
+      <option value="all">ทั้งหมด</option>
+      <option value="income">รายรับ</option>
+      <option value="expense">รายจ่าย</option>
+    </select>
+  </div>
+
+  <div id="transactions"></div>
+
+  <div class="actions">
+    <button class="secondary" onclick="exportCSV()">
+      📥 ดาวน์โหลด CSV
+    </button>
+  </div>
+</div>
+
+<footer>
+  💙 My Money | แอปพลิเคชันบริหารเงินส่วนบุคคล
+  <br>ข้อมูลถูกบันทึกไว้ในอุปกรณ์ของคุณ
+</footer>
+
 </div>
 
 <script>
-let items = JSON.parse(localStorage.getItem("moneyItems") || "[]");
+let type = 'income';
 
-function render() {
-  let income = 0, expense = 0;
-  items.forEach(item => {
-    if (item.type === "income") income += item.amount;
-    else expense += item.amount;
-  });
+let transactions = JSON.parse(
+  localStorage.getItem('myMoneyData') || '[]'
+);
 
-  document.getElementById("income").textContent = income.toLocaleString();
-  document.getElementById("expense").textContent = expense.toLocaleString();
-  document.getElementById("balance").textContent =
-    (income - expense).toLocaleString() + " บาท";
+const money = n =>
+  Number(n).toLocaleString('th-TH', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }) + ' ฿';
 
-  let history = document.getElementById("history");
-  history.innerHTML = "";
+const today = new Date().toLocaleDateString('th-TH', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric'
+});
 
-  if (items.length === 0) {
-    history.textContent = "ยังไม่มีรายการ";
-  }
+document.getElementById('today').textContent = today;
 
-  items.forEach((item, index) => {
-    let row = document.createElement("div");
-    row.className = "item";
+document.getElementById('date').value =
+  new Date().toISOString().slice(0,10);
 
-    let name = document.createElement("span");
-    name.textContent = item.description;
+function setType(t) {
+  type = t;
 
-    let amount = document.createElement("span");
-    amount.className = item.type;
-    amount.textContent =
-      (item.type === "income" ? "+" : "-") +
-      item.amount.toLocaleString() + " บาท";
+  document.getElementById('incomeBtn')
+    .classList.toggle('active', t === 'income');
 
-    row.append(name, amount);
-    history.appendChild(row);
-  });
+  document.getElementById('expenseBtn')
+    .classList.toggle('active', t === 'expense');
 }
 
-function addItem() {
-  let description = document.getElementById("description").value.trim();
-  let amount = Number(document.getElementById("amount").value);
-  let type = document.getElementById("type").value;
+function save() {
+  localStorage.setItem(
+    'myMoneyData',
+    JSON.stringify(transactions)
+  );
+}
 
-  if (!description || !Number.isFinite(amount) || amount <= 0) {
-    alert("กรุณากรอกชื่อรายการและจำนวนเงินให้ถูกต้อง");
+function addTransaction() {
+  const name = document.getElementById('name').value.trim();
+  const amount = Number(document.getElementById('amount').value);
+  const category = document.getElementById('category').value;
+  const date = document.getElementById('date').value;
+
+  if (!name || !Number.isFinite(amount) ||
+      amount <= 0 || !date) {
+    alert('กรุณากรอกข้อมูลให้ครบและจำนวนเงินต้องมากกว่า 0');
     return;
   }
 
-  items.push({ description, amount, type });
-  localStorage.setItem("moneyItems", JSON.stringify(items));
+  transactions.unshift({
+    id: Date.now().toString() + Math.random(),
+    name,
+    amount,
+    category,
+    date,
+    type
+  });
 
-  document.getElementById("description").value = "";
-  document.getElementById("amount").value = "";
+  save();
+
+  document.getElementById('name').value = '';
+  document.getElementById('amount').value = '';
+
+  render();
+
+  alert('บันทึกรายการเรียบร้อยแล้ว 🎉');
+}
+
+function removeTransaction(id) {
+  if (!confirm('ต้องการลบรายการนี้ใช่ไหม?')) return;
+
+  transactions = transactions.filter(t => t.id !== id);
+  save();
   render();
 }
 
-render();
-</script>
-</body>
-</html>
+function render() {
+  let income = 0;
+  let expense = 0;
+
+  transactions.forEach(t => {
+    if (t.type === 'income') income += t.amount;
+    else expense += t.amount;
+  });
+
+  document.getElementById('balance').textContent =
+    money(income - expense);
+
+  document.getElementById('totalIncome').textContent =
+    money(income);
+
+  document.getElementById('totalExpense').textContent =
+    money(expense);
+
+  const search = document.getElementById('search')
+    .value.toLowerCase();
+
+  const filter = document.getElementById('filter').value;
+
+  const filtered = transactions.filter(t => {
+    return t.name.toLowerCase().includes(search) &&
+      (filter === 'all' || t.type === filter);
+  });
+
+  const list = document.getElementById('transactions');
+  list.innerHTML = '';
+
+  if (filtered.length === 0) {
+    list.innerHTML =
+      '<div class="empty">📭 ยังไม่มีรายการในหมวดนี้</div>';
+  }
+
+  filtered.forEach(t => {
+    const div = document.createElement('div');
+    div.className = 'transaction';
+
+    const left = document.createElement('div');
+    left.className = 'tx-left';
+
+    const icon = document.createElement('d
