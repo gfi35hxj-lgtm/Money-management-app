@@ -9,7 +9,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Kanit',sans-serif;background:#090e1b;color:white;padding:20px;min-height:100vh}
 .container{max-width:900px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:10px}
 .logo{font-size:30px;font-weight:700;color:#64b5ff}
 .logo span{color:white}
 .subtitle{color:#8b9bb5;font-size:14px}
@@ -57,15 +57,23 @@ input:focus,select:focus{border-color:#559cff}
 .secondary{flex:1;background:#263650;color:white;border:1px solid #3c4e6c;padding:12px;border-radius:10px;font-family:inherit;cursor:pointer}
 footer{text-align:center;color:#71819a;font-size:12px;padding:25px}
 @media(max-width:500px){
-body{padding:13px}.logo{font-size:25px}.balance{padding:23px}
-.balance h1{font-size:34px}.card{padding:16px}.card h2{font-size:20px}
-.section{padding:17px}.tx-right{gap:5px}.transaction{gap:5px}
-.tx-amount{font-size:13px}.delete{padding:6px}
+body{padding:13px}
+.logo{font-size:25px}
+.balance{padding:23px}
+.balance h1{font-size:34px}
+.card{padding:16px}
+.card h2{font-size:20px}
+.section{padding:17px}
+.tx-right{gap:5px}
+.transaction{gap:5px}
+.tx-amount{font-size:13px}
+.delete{padding:6px}
 }
 </style>
 </head>
 <body>
 <div class="container">
+
 <header>
 <div>
 <div class="logo">💰 My <span>Money</span></div>
@@ -81,19 +89,28 @@ body{padding:13px}.logo{font-size:25px}.balance{padding:23px}
 </div>
 
 <div class="stats">
-<div class="card"><small>📈 รายรับทั้งหมด</small><h2 class="income" id="totalIncome">0.00 ฿</h2></div>
-<div class="card"><small>📉 รายจ่ายทั้งหมด</small><h2 class="expense" id="totalExpense">0.00 ฿</h2></div>
+<div class="card">
+<small>📈 รายรับทั้งหมด</small>
+<h2 class="income" id="totalIncome">0.00 ฿</h2>
+</div>
+<div class="card">
+<small>📉 รายจ่ายทั้งหมด</small>
+<h2 class="expense" id="totalExpense">0.00 ฿</h2>
+</div>
 </div>
 
 <div class="section">
 <h3>➕ เพิ่มรายการใหม่</h3>
+
 <div class="type-buttons">
-<button type="button" id="incomeBtn" class="active income-btn" onclick="setType('income')">📈 รายรับ</button>
-<button type="button" id="expenseBtn" class="expense-btn" onclick="setType('expense')">📉 รายจ่าย</button>
+<button type="button" id="incomeBtn" class="active income-btn">📈 รายรับ</button>
+<button type="button" id="expenseBtn" class="expense-btn">📉 รายจ่าย</button>
 </div>
+
 <form id="moneyForm">
 <input id="name" placeholder="📝 ชื่อรายการ เช่น เงินค่าขนม" maxlength="100" required>
 <input id="amount" type="number" min="0.01" step="0.01" placeholder="💰 จำนวนเงิน (บาท)" required>
+
 <select id="category">
 <option value="ทั่วไป">📌 ทั่วไป</option>
 <option value="อาหาร">🍜 อาหาร</option>
@@ -105,6 +122,7 @@ body{padding:13px}.logo{font-size:25px}.balance{padding:23px}
 <option value="เงินเดือน">💵 เงินเดือน</option>
 <option value="อื่นๆ">📦 อื่นๆ</option>
 </select>
+
 <input type="date" id="date" required>
 <button class="primary" id="saveBtn" type="submit">+ บันทึกรายการ</button>
 </form>
@@ -132,7 +150,7 @@ body{padding:13px}.logo{font-size:25px}.balance{padding:23px}
 </div>
 <div id="transactions"></div>
 <div class="actions">
-<button class="secondary" onclick="exportCSV()">📥 ดาวน์โหลด CSV</button>
+<button class="secondary" id="exportBtn">📥 ดาวน์โหลด CSV</button>
 </div>
 </div>
 
@@ -166,7 +184,8 @@ function loadData() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     const data = raw ? JSON.parse(raw) : [];
-    if (!Array.isArray(data)) throw new Error('รูปแบบข้อมูลไม่ถูกต้อง');
+
+    if (!Array.isArray(data)) return [];
 
     return data.filter(t =>
       t &&
@@ -180,7 +199,7 @@ function loadData() {
       id: String(t.id || Date.now() + Math.random())
     }));
   } catch (error) {
-    alert('ไม่สามารถอ่านข้อมูลเดิมได้ กรุณาตรวจสอบพื้นที่จัดเก็บข้อมูล');
+    alert('อ่านข้อมูลเดิมไม่ได้ กรุณาลองเปิดเว็บใหม่');
     return [];
   }
 }
@@ -190,15 +209,15 @@ function save() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
     return true;
   } catch (error) {
-    alert('บันทึกไม่สำเร็จ พื้นที่จัดเก็บข้อมูลอาจเต็มหรือถูกจำกัด');
+    alert('บันทึกไม่สำเร็จ กรุณาตรวจสอบพื้นที่จัดเก็บข้อมูล');
     return false;
   }
 }
 
 function setType(t) {
   type = t;
-  $('incomeBtn').classList.toggle('active',t === 'income');
-  $('expenseBtn').classList.toggle('active',t === 'expense');
+  $('incomeBtn').classList.toggle('active', t === 'income');
+  $('expenseBtn').classList.toggle('active', t === 'expense');
 }
 
 function addTransaction(event) {
@@ -215,7 +234,7 @@ function addTransaction(event) {
   }
 
   const item = {
-    id: (Date.now() + Math.random()).toString(),
+    id: String(Date.now() + Math.random()),
     name,
     amount,
     category,
@@ -232,8 +251,8 @@ function addTransaction(event) {
 
   $('moneyForm').reset();
   $('date').value = localDate();
-  render();
 
+  render();
   alert('บันทึกรายการเรียบร้อยแล้ว 🎉');
 }
 
@@ -247,6 +266,7 @@ function removeTransaction(id) {
     transactions = old;
     return;
   }
+
   render();
 }
 
@@ -259,7 +279,7 @@ function render() {
     else expense += t.amount;
   });
 
-  $('balance').textContent = money(income-expense);
+  $('balance').textContent = money(income - expense);
   $('totalIncome').textContent = money(income);
   $('totalExpense').textContent = money(expense);
 
@@ -287,3 +307,7 @@ function render() {
 
     const left = document.createElement('div');
     left.className = 'tx-left';
+
+    const icon = document.createElement('div');
+    icon.className = 'icon';
+    icon.textC
