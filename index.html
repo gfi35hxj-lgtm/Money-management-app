@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Money</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f0f4f8;
+  margin: 0;
+  padding: 20px;
+  color: #263238;
+}
+.container {
+  max-width: 500px;
+  margin: auto;
+}
+h1 { text-align: center; color: #287bdb; }
+.card {
+  background: white;
+  padding: 18px;
+  border-radius: 15px;
+  margin: 12px 0;
+  box-shadow: 0 2px 8px #ddd;
+}
+.balance {
+  text-align: center;
+  background: #287bdb;
+  color: white;
+}
+.balance h2 { font-size: 30px; }
+input, select, button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  margin: 7px 0;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 16px;
+}
+button {
+  background: #287bdb;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+.income { color: green; }
+.expense { color: red; }
+.item {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>💰 My Money</h1>
+<p style="text-align:center">แอปบริหารจัดการรายรับรายจ่าย</p>
+
+<div class="card balance">
+  <p>ยอดเงินคงเหลือ</p>
+  <h2 id="balance">0 บาท</h2>
+</div>
+
+<div class="card">
+  <h3>📊 สรุปการเงิน</h3>
+  <p class="income">รายรับ: <b id="income">0</b> บาท</p>
+  <p class="expense">รายจ่าย: <b id="expense">0</b> บาท</p>
+</div>
+
+<div class="card">
+  <h3>➕ เพิ่มรายการ</h3>
+  <input id="description" placeholder="ชื่อรายการ">
+  <input id="amount" type="number" min="0.01" step="0.01" placeholder="จำนวนเงิน">
+  <select id="type">
+    <option value="income">รายรับ</option>
+    <option value="expense">รายจ่าย</option>
+  </select>
+  <button onclick="addItem()">บันทึกรายการ</button>
+</div>
+
+<div class="card">
+  <h3>📋 ประวัติรายการ</h3>
+  <div id="history">ยังไม่มีรายการ</div>
+</div>
+</div>
+
+<script>
+let items = JSON.parse(localStorage.getItem("moneyItems") || "[]");
+
+function render() {
+  let income = 0, expense = 0;
+  items.forEach(item => {
+    if (item.type === "income") income += item.amount;
+    else expense += item.amount;
+  });
+
+  document.getElementById("income").textContent = income.toLocaleString();
+  document.getElementById("expense").textContent = expense.toLocaleString();
+  document.getElementById("balance").textContent =
+    (income - expense).toLocaleString() + " บาท";
+
+  let history = document.getElementById("history");
+  history.innerHTML = "";
+
+  if (items.length === 0) {
+    history.textContent = "ยังไม่มีรายการ";
+  }
+
+  items.forEach((item, index) => {
+    let row = document.createElement("div");
+    row.className = "item";
+
+    let name = document.createElement("span");
+    name.textContent = item.description;
+
+    let amount = document.createElement("span");
+    amount.className = item.type;
+    amount.textContent =
+      (item.type === "income" ? "+" : "-") +
+      item.amount.toLocaleString() + " บาท";
+
+    row.append(name, amount);
+    history.appendChild(row);
+  });
+}
+
+function addItem() {
+  let description = document.getElementById("description").value.trim();
+  let amount = Number(document.getElementById("amount").value);
+  let type = document.getElementById("type").value;
+
+  if (!description || !Number.isFinite(amount) || amount <= 0) {
+    alert("กรุณากรอกชื่อรายการและจำนวนเงินให้ถูกต้อง");
+    return;
+  }
+
+  items.push({ description, amount, type });
+  localStorage.setItem("moneyItems", JSON.stringify(items));
+
+  document.getElementById("description").value = "";
+  document.getElementById("amount").value = "";
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
